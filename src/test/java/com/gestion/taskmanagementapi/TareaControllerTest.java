@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -73,5 +74,25 @@ class TareaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Tarea nueva"))
                 .andExpect(jsonPath("$.proyecto.name").value("Proyecto Web"));
+    }
+
+    @Test
+    void moverTareaAProyectoInexistenteDevuelve404() throws Exception {
+        String json = """
+            {
+              "title": "Tarea actualizada",
+              "description": "x",
+              "status": "PENDIENTE",
+              "dueDate": "2026-12-30",
+              "proyecto": { "id": 99 }
+            }
+            """;
+
+        mockMvc.perform(put("/api/tareas/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json))
+                .andExpect(status().isNotFound());
+
+
     }
 }
