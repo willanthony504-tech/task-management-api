@@ -62,16 +62,26 @@ public class TareaController {
 
     // PUT
     @PutMapping("/{id}")
-    public ResponseEntity<Tarea> updateTask(@PathVariable Long id, @Valid @RequestBody Tarea taskDetails){
+    public ResponseEntity<Tarea> updateTask(@PathVariable Long id, @Valid @RequestBody Tarea taskDetails) {
         return tareaRepository.findById(id)
-                .map(existingTask ->{
-            existingTask.setTitle(taskDetails.getTitle());
-            existingTask.setDescription(taskDetails.getDescription());
-            existingTask.setStatus(taskDetails.getStatus());
-            existingTask.setDueDate(taskDetails.getDueDate());
-            Tarea updated = tareaRepository.save(existingTask);
-            return ResponseEntity.ok(updated);
-        })
+                .map(existingTask -> {
+                    existingTask.setTitle(taskDetails.getTitle());
+                    existingTask.setDescription(taskDetails.getDescription());
+                    existingTask.setStatus(taskDetails.getStatus());
+                    existingTask.setDueDate(taskDetails.getDueDate());
+
+                    if (taskDetails.getProyecto() != null) {
+                        Long proyectoId = taskDetails.getProyecto().getId();
+                        if (proyectoId == null) {
+                            throw new BadRequestException("El proyecto debe incluir su id");
+                        }
+                        Proyecto proyecto = proyectoRepository.findById(proyectoId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Proyecto con id " + proyectoId + " no encontrado"));
+                        existingTask.setProyecto(proyecto);
+                    }
+
+                    return ResponseEntity.ok(tareaRepository.save(existingTask));
+                })
                 .orElseThrow(() -> new ResourceNotFoundException("Tarea con id " + id + " no encontrada"));
     }
 

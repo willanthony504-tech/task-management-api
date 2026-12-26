@@ -1,5 +1,6 @@
 package com.gestion.taskmanagementapi.controller;
 
+import com.gestion.taskmanagementapi.exception.BadRequestException;
 import com.gestion.taskmanagementapi.exception.ResourceNotFoundException;
 import com.gestion.taskmanagementapi.model.Proyecto;
 import com.gestion.taskmanagementapi.repository.ProyectoRepository;
