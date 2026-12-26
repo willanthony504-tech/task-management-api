@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "tareas")
@@ -21,7 +22,7 @@ public class Tarea {
     @NotBlank(message = "El estado es obligatorio")
     @Pattern(regexp = "PENDIENTE|COMPLETADA", message = "El estado debe ser PENDIENTE o COMPLETADA")
     private String status;
-    private String dueDate;
+    private LocalDate dueDate;
 
     // RELACIÓN: Muchas tareas pertenecen a UN proyecto
     @ManyToOne
@@ -30,7 +31,7 @@ public class Tarea {
 
     public Tarea(){}
 
-    public Tarea (String title, String description, String status, String dueDate, Proyecto proyecto){
+    public Tarea (String title, String description, String status, LocalDate dueDate, Proyecto proyecto){
         this.title = title;
         this.description = description;
         this.status = status;
@@ -55,7 +56,7 @@ public class Tarea {
         return status;
     }
 
-    public String getDueDate(){
+    public LocalDate getDueDate(){
         return dueDate;
     }
 
@@ -78,7 +79,7 @@ public class Tarea {
         this.status = status;
     }
 
-    public void setDueDate(String dueDate) {
+    public void setDueDate(LocalDate dueDate) {
         this.dueDate = dueDate;
     }
 
