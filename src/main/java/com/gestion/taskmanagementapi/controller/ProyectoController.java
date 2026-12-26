@@ -81,6 +81,7 @@ public class ProyectoController {
     // POST
     @PostMapping
     public Proyecto createProject(@Valid @RequestBody Proyecto proyecto) {
+        proyecto.setId(null);
         return proyectoRepository.save(proyecto);
     }
 
