@@ -46,7 +46,9 @@ class ProyectoControllerTest {
                   "name": "Proyecto Nuevo",
                   "description": "x",
                   "createdAt": "2026-12-26"
+                  }
                 """;
+
         mockMvc.perform(post("/api/proyectos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
