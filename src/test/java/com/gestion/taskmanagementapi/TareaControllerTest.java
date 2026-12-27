@@ -95,4 +95,25 @@ class TareaControllerTest {
 
 
     }
+
+    @Test
+    void ponerFechaInvalidaDevuelve400() throws Exception {
+        String json = """
+            {
+              "title": "Tarea actualizada",
+              "description": "x",
+              "status": "PENDIENTE",
+              "dueDate": "mañana",
+              "proyecto": { "id": 1 }
+            }
+            """;
+
+        mockMvc.perform(put("/api/tareas/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").exists());
+
+
+    }
 }
