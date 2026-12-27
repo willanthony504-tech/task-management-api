@@ -13,10 +13,11 @@ API REST para gestionar proyectos y sus tareas. Además del CRUD, calcula el **p
 
 ## Arquitectura
 
-Patron de tres capas, mas un manejador global de errores:
+Controladores, repositorios y entidades, con DTO de entrada y un manejador global de errores:
 
 ```
 controller/   Recibe las peticiones HTTP y valida la entrada
+dto/          Datos de entrada de las tareas (TareaRequest)
 repository/   Acceso a datos con Spring Data JPA
 model/        Entidades JPA: Proyecto (1) ── (N) Tarea
 exception/    Excepciones propias y GlobalExceptionHandler
@@ -60,7 +61,7 @@ Al iniciar se cargan datos de ejemplo desde `src/main/resources/data.sql` (un pr
 | GET | `/api/tareas/{id}` | Obtiene una tarea |
 | GET | `/api/tareas/estado/{status}` | Filtra por estado, sin distinguir mayusculas |
 | POST | `/api/tareas` | Crea una tarea asociada a un proyecto existente |
-| PUT | `/api/tareas/{id}` | Actualiza titulo, descripcion, estado y fecha |
+| PUT | `/api/tareas/{id}` | Actualiza titulo, descripcion, estado, fecha y (opcional) proyecto |
 | DELETE | `/api/tareas/{id}` | Elimina una tarea |
 
 ### Ejemplo: resumen de un proyecto
@@ -91,22 +92,23 @@ Al iniciar se cargan datos de ejemplo desde `src/main/resources/data.sql` (un pr
   "description": "Maquetado inicial",
   "status": "PENDIENTE",
   "dueDate": "2026-12-25",
-  "proyecto": { "id": 1 }
+  "proyectoId": 1
 }
 ```
 
 ## Validaciones
 
-- `Tarea.title`: obligatorio, maximo 100 caracteres.
-- `Tarea.status`: debe ser `PENDIENTE` o `COMPLETADA`.
-- `Tarea.proyecto`: obligatorio al crear, con un `id` de un proyecto existente.
-- `Proyecto.name`: obligatorio, maximo 100 caracteres.
+- `title` (tarea): obligatorio, maximo 100 caracteres.
+- `status` (tarea): debe ser `PENDIENTE` o `COMPLETADA`.
+- `dueDate`: fecha con formato `AAAA-MM-DD`.
+- `proyectoId`: obligatorio al crear; opcional al actualizar. Debe existir.
+- `name` (proyecto): obligatorio, maximo 100 caracteres.
 
-El `id` enviado al crear una tarea se ignora: lo asigna la base de datos.
+El `id` lo asigna siempre la base de datos.
 
 ## Manejo de errores
 
-Todos los errores usan el mismo formato JSON:
+Los errores de la API usan este formato JSON:
 
 ```json
 {
@@ -120,7 +122,7 @@ Todos los errores usan el mismo formato JSON:
 
 | Codigo | Cuando ocurre |
 |---|---|
-| 400 | Falla una validacion (el detalle por campo viene en `errors`), o falta el proyecto de la tarea |
+| 400 | Falla una validacion (detalle en `errors`), falta `proyectoId` al crear, o el JSON o la fecha no se pueden leer |
 | 404 | El proyecto o la tarea buscada no existe |
 | 409 | La operacion choca con datos existentes en la base de datos |
 
@@ -130,15 +132,13 @@ Todos los errores usan el mismo formato JSON:
 ./mvnw test
 ```
 
-Las pruebas con MockMvc cubren la creacion de tareas:
+Las pruebas con MockMvc cubren:
 
-- Proyecto vacio: responde 400.
-- Proyecto inexistente: responde 404.
-- Caso valido: responde 200 y devuelve el proyecto real de la base de datos.
+- Proyectos: proyecto inexistente (404), calculo del resumen y creacion que ignora el `id` enviado.
+- Tareas: creacion sin proyecto (400), con proyecto inexistente (404) y valida (200); actualizacion con proyecto inexistente (404) y fecha invalida (400).
 
 ## Mejoras previstas
 
+- DTOs para proyectos y para las respuestas.
 - Base de datos persistente (PostgreSQL) con perfiles de desarrollo y produccion.
-- DTOs para separar los datos de entrada de las entidades.
-- `dueDate` como `LocalDate` en lugar de `String`.
 - Dockerfile e integracion continua con GitHub Actions.
