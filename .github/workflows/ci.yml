@@ -1,0 +1,14 @@
+name: CI
+on: [push, pull_request]        # cuándo se ejecuta
+
+jobs:
+  test:
+    runs-on: ubuntu-latest      # una máquina Linux
+    steps:
+      - uses: actions/checkout@v5     # descarga tu código
+      - uses: actions/setup-java@v5   # instala Java
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven                # no descarga todo cada vez
+      - run: ./mvnw test              # tus pruebas
