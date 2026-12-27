@@ -4,6 +4,8 @@ import com.gestion.taskmanagementapi.exception.BadRequestException;
 import com.gestion.taskmanagementapi.exception.ResourceNotFoundException;
 import com.gestion.taskmanagementapi.model.Proyecto;
 import com.gestion.taskmanagementapi.repository.ProyectoRepository;
+import com.gestion.taskmanagementapi.dto.ProyectoRequest;
+import java.time.LocalDate;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -81,8 +83,12 @@ public class ProyectoController {
 
     // POST
     @PostMapping
-    public Proyecto createProject(@Valid @RequestBody Proyecto proyecto) {
-        proyecto.setId(null);
+    public Proyecto createProject(@Valid @RequestBody ProyectoRequest request) {
+        Proyecto proyecto = new Proyecto(
+                request.name(),
+                request.description(),
+                LocalDate.now().toString()
+        );
         return proyectoRepository.save(proyecto);
     }
 
@@ -90,12 +96,12 @@ public class ProyectoController {
 
     // PUT
     @PutMapping("/{id}")
-    public ResponseEntity<Proyecto> updateProject(@PathVariable Long id,@Valid @RequestBody Proyecto projectDetails) {
+    public ResponseEntity<Proyecto> updateProject(@PathVariable Long id,@Valid @RequestBody ProyectoRequest request) {
         return proyectoRepository.findById(id)
                 .map(existingProject -> {
-                    existingProject.setName(projectDetails.getName());
-                    existingProject.setDescription(projectDetails.getDescription());
-                    existingProject.setCreatedAt(projectDetails.getCreatedAt());
+                    existingProject.setName(request.name());
+                    existingProject.setDescription(request.description());
+
                     Proyecto updated = proyectoRepository.save(existingProject);
                     return ResponseEntity.ok(updated);
                 })

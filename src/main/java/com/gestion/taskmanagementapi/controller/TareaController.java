@@ -5,11 +5,13 @@ import com.gestion.taskmanagementapi.model.Proyecto;
 import com.gestion.taskmanagementapi.model.Tarea;
 import com.gestion.taskmanagementapi.repository.ProyectoRepository;
 import com.gestion.taskmanagementapi.repository.TareaRepository;
+import com.gestion.taskmanagementapi.dto.TareaRequest;
 import jakarta.validation.Valid;
 import com.gestion.taskmanagementapi.exception.BadRequestException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+
 
 
 @RestController
@@ -44,37 +46,31 @@ public class TareaController {
 
     // POST
     @PostMapping
-    public Tarea createTask(@Valid @RequestBody Tarea tarea){
-        if (tarea.getProyecto() == null || tarea.getProyecto().getId() == null) {
-            throw new BadRequestException("Debes indicar el proyecto de la tarea con su id, por ejemplo: \"proyecto\": { \"id\": 1 }");
+    public Tarea createTask(@Valid @RequestBody TareaRequest request){
+        Long proyectoId = request.proyectoId();
+        if (proyectoId == null) {
+            throw new BadRequestException("Debes indicar el proyectoId");
         }
-
-        Long proyectoId = tarea.getProyecto().getId();
 
         Proyecto proyecto = proyectoRepository.findById(proyectoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Proyecto con id " + proyectoId + " no encontrado"));
-
-        tarea.setId(null);
-        tarea.setProyecto(proyecto);
+        Tarea tarea = new Tarea(request.title(),request.description(), request.status(), request.dueDate(), proyecto);
         return tareaRepository.save(tarea);
     }
 
 
     // PUT
     @PutMapping("/{id}")
-    public ResponseEntity<Tarea> updateTask(@PathVariable Long id, @Valid @RequestBody Tarea taskDetails) {
+    public ResponseEntity<Tarea> updateTask(@PathVariable Long id, @Valid @RequestBody TareaRequest request) {
         return tareaRepository.findById(id)
                 .map(existingTask -> {
-                    existingTask.setTitle(taskDetails.getTitle());
-                    existingTask.setDescription(taskDetails.getDescription());
-                    existingTask.setStatus(taskDetails.getStatus());
-                    existingTask.setDueDate(taskDetails.getDueDate());
+                    existingTask.setTitle(request.title());
+                    existingTask.setDescription(request.description());
+                    existingTask.setStatus(request.status());
+                    existingTask.setDueDate(request.dueDate());
 
-                    if (taskDetails.getProyecto() != null) {
-                        Long proyectoId = taskDetails.getProyecto().getId();
-                        if (proyectoId == null) {
-                            throw new BadRequestException("El proyecto debe incluir su id");
-                        }
+                    Long proyectoId = request.proyectoId();
+                    if (proyectoId != null) {   // si no llega, conserva el actual
                         Proyecto proyecto = proyectoRepository.findById(proyectoId)
                                 .orElseThrow(() -> new ResourceNotFoundException("Proyecto con id " + proyectoId + " no encontrado"));
                         existingTask.setProyecto(proyecto);

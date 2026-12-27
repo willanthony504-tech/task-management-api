@@ -28,7 +28,7 @@ class TareaControllerTest {
                   "description": "x",
                   "status": "PENDIENTE",
                   "dueDate": "2026-12-30",
-                  "proyecto": {}
+                  "proyectoId": 
                 }
                 """;
 
@@ -46,7 +46,7 @@ class TareaControllerTest {
                   "description": "x",
                   "status": "PENDIENTE",
                   "dueDate": "2026-12-30",
-                  "proyecto": { "id": 99 }
+                  "proyectoId": 99
                 }
                 """;
 
@@ -64,7 +64,7 @@ class TareaControllerTest {
               "description": "x",
               "status": "PENDIENTE",
               "dueDate": "2026-12-30",
-              "proyecto": { "id": 1 }
+              "proyectoId": 1
             }
             """;
 
@@ -84,7 +84,7 @@ class TareaControllerTest {
               "description": "x",
               "status": "PENDIENTE",
               "dueDate": "2026-12-30",
-              "proyecto": { "id": 99 }
+              "proyectoId": 99
             }
             """;
 
@@ -104,7 +104,7 @@ class TareaControllerTest {
               "description": "x",
               "status": "PENDIENTE",
               "dueDate": "mañana",
-              "proyecto": { "id": 1 }
+              "proyectoId": 1
             }
             """;
 
