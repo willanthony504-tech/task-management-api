@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tareas
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - datos:/var/lib/postgresql/data   # aquí se guardan los datos
+    healthcheck:                         # ¿la base ya está lista?
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tareas"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .                             # usa tu Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/tareas
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy       # espera a la base
+
+volumes:
+  datos:
